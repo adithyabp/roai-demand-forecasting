@@ -1,0 +1,311 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RoAI Calculator: Demand Forecasting</title>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: 'Segoe UI', system-ui, -apple-system, sans-serif; background: #0F1B2D; color: #E2E8F0; min-height: 100vh; }
+  .container { max-width: 800px; margin: 0 auto; padding: 32px 24px 64px; }
+  .header { text-align: center; margin-bottom: 40px; }
+  .header h1 { font-family: Georgia, serif; font-size: 28px; color: #fff; margin-bottom: 6px; }
+  .header .subtitle { color: #00B4D8; font-size: 15px; font-style: italic; }
+  .header .meta { color: #64748B; font-size: 13px; margin-top: 10px; }
+  .accent-bar { height: 4px; background: #00B4D8; border-radius: 2px; margin-bottom: 40px; }
+
+  .section { background: #1A2744; border-radius: 10px; padding: 28px; margin-bottom: 24px; }
+  .section-number { display: inline-block; background: #00B4D8; color: #0F1B2D; font-weight: 700; font-size: 13px; width: 28px; height: 28px; line-height: 28px; text-align: center; border-radius: 50%; margin-bottom: 12px; }
+  .section h2 { font-family: Georgia, serif; font-size: 20px; color: #fff; margin-bottom: 6px; }
+  .section .desc { color: #94A3B8; font-size: 14px; margin-bottom: 20px; line-height: 1.5; }
+
+  .scenario-box { background: #0F1B2D; border-left: 3px solid #F0A500; border-radius: 6px; padding: 18px 20px; margin-bottom: 20px; }
+  .scenario-box p { font-size: 14px; line-height: 1.65; color: #CBD5E1; }
+  .scenario-box strong { color: #F0A500; }
+
+  .input-group { margin-bottom: 18px; }
+  .input-group label { display: block; font-size: 14px; font-weight: 600; color: #CBD5E1; margin-bottom: 8px; }
+  .input-group .help { font-size: 12px; color: #64748B; margin-bottom: 8px; }
+  .slider-row { display: flex; align-items: center; gap: 14px; }
+  .slider-row input[type="range"] { flex: 1; -webkit-appearance: none; appearance: none; height: 6px; background: #334155; border-radius: 3px; outline: none; }
+  .slider-row input[type="range"]::-webkit-slider-thumb { -webkit-appearance: none; width: 20px; height: 20px; background: #00B4D8; border-radius: 50%; cursor: pointer; }
+  .slider-row input[type="range"]::-moz-range-thumb { width: 20px; height: 20px; background: #00B4D8; border-radius: 50%; cursor: pointer; border: none; }
+  .slider-val { min-width: 70px; text-align: right; font-size: 16px; font-weight: 700; color: #00B4D8; font-family: 'Courier New', monospace; }
+
+  select { background: #0F1B2D; color: #E2E8F0; border: 1px solid #334155; border-radius: 6px; padding: 10px 14px; font-size: 14px; width: 100%; outline: none; cursor: pointer; }
+  select:focus { border-color: #00B4D8; }
+
+  .results-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin-top: 20px; }
+  .result-card { background: #0F1B2D; border-radius: 8px; padding: 16px; text-align: center; }
+  .result-card .label { font-size: 11px; text-transform: uppercase; letter-spacing: 0.5px; color: #64748B; margin-bottom: 6px; }
+  .result-card .value { font-size: 26px; font-weight: 700; font-family: Georgia, serif; }
+  .result-card .unit { font-size: 12px; color: #94A3B8; margin-top: 2px; }
+  .positive { color: #16A34A; }
+  .negative { color: #DC2626; }
+  .neutral { color: #00B4D8; }
+  .amber { color: #F0A500; }
+
+  .roai-banner { background: linear-gradient(135deg, #0891B2 0%, #00B4D8 100%); border-radius: 10px; padding: 24px; text-align: center; margin-top: 20px; }
+  .roai-banner .roai-label { font-size: 13px; text-transform: uppercase; letter-spacing: 1px; color: rgba(255,255,255,0.7); margin-bottom: 4px; }
+  .roai-banner .roai-value { font-size: 42px; font-weight: 700; font-family: Georgia, serif; color: #fff; }
+  .roai-banner .roai-verdict { font-size: 14px; color: rgba(255,255,255,0.85); margin-top: 4px; }
+
+  .discussion-prompt { background: #0F1B2D; border-left: 3px solid #00B4D8; border-radius: 6px; padding: 14px 18px; margin-bottom: 12px; }
+  .discussion-prompt .q-num { color: #00B4D8; font-weight: 700; font-size: 13px; margin-bottom: 4px; }
+  .discussion-prompt p { font-size: 14px; line-height: 1.55; color: #CBD5E1; }
+
+  .footer { text-align: center; margin-top: 40px; padding-top: 20px; border-top: 1px solid #1A2744; }
+  .footer p { font-size: 12px; color: #475569; }
+
+  @media (max-width: 600px) {
+    .results-grid { grid-template-columns: 1fr; }
+    .roai-banner .roai-value { font-size: 32px; }
+  }
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="header">
+    <h1>RoAI Calculator</h1>
+    <div class="subtitle">Demand Forecasting for a Mid-Size Retailer</div>
+    <div class="meta">Center for AI in Business | Scheller College of Business, Georgia Tech</div>
+  </div>
+  <div class="accent-bar"></div>
+
+  <!-- SECTION 1: SCENARIO -->
+  <div class="section">
+    <div class="section-number">1</div>
+    <h2>The Scenario</h2>
+    <div class="desc">Read the situation below, then use the sliders to set your assumptions.</div>
+    <div class="scenario-box">
+      <p><strong>FreshMart</strong> is a regional grocery chain with 45 stores generating <strong>$320M in annual revenue</strong>. Their current demand forecasting relies on spreadsheet-based rules and manager intuition. They are evaluating an AI-powered demand forecasting system that would predict store-level demand for 12,000 SKUs daily.</p>
+      <p style="margin-top:10px;">Current pain points: <strong>8.2% average stockout rate</strong> (industry avg: 5%), <strong>$14M in annual food waste</strong> from over-ordering perishables, and <strong>6 FTEs</strong> dedicated to manual forecasting and replenishment planning.</p>
+    </div>
+  </div>
+
+  <!-- SECTION 2: YOUR ASSUMPTIONS -->
+  <div class="section">
+    <div class="section-number">2</div>
+    <h2>Set Your Assumptions</h2>
+    <div class="desc">Adjust these sliders based on what you think is realistic. There are no right answers ‚Äî the goal is to reason through the trade-offs.</div>
+
+    <div class="input-group">
+      <label>How much can AI reduce the stockout rate?</label>
+      <div class="help">Currently 8.2%. Industry best-in-class is ~3%. Each 1% reduction ‚âà $1.6M in recovered revenue.</div>
+      <div class="slider-row">
+        <input type="range" id="stockoutReduction" min="0" max="60" value="30" step="5">
+        <span class="slider-val" id="stockoutReductionVal">30%</span>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label>How much can AI reduce food waste from over-ordering?</label>
+      <div class="help">Currently $14M/year. Better demand signals ‚Üí tighter ordering ‚Üí less spoilage.</div>
+      <div class="slider-row">
+        <input type="range" id="wasteReduction" min="0" max="50" value="20" step="5">
+        <span class="slider-val" id="wasteReductionVal">20%</span>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label>How many of the 6 forecasting FTEs can be redeployed?</label>
+      <div class="help">Not eliminated ‚Äî redeployed to higher-value work like vendor negotiation or merchandising.</div>
+      <div class="slider-row">
+        <input type="range" id="fteRedeployed" min="0" max="5" value="2" step="1">
+        <span class="slider-val" id="fteRedeployedVal">2</span>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label>What's your estimated total cost of the AI system? (Year 1)</label>
+      <div class="help">Includes software licensing, integration, cloud compute, training, and change management.</div>
+      <div class="slider-row">
+        <input type="range" id="totalCost" min="200000" max="3000000" value="1200000" step="100000">
+        <span class="slider-val" id="totalCostVal">$1.2M</span>
+      </div>
+    </div>
+
+    <div class="input-group">
+      <label>How long until benefits fully materialize?</label>
+      <div class="help">AI systems rarely hit full accuracy on day one. How long is the ramp-up?</div>
+      <select id="rampUp">
+        <option value="0.4">3 months (aggressive ‚Äî you're very confident)</option>
+        <option value="0.6" selected>6 months (moderate ‚Äî phased rollout)</option>
+        <option value="0.75">9 months (conservative ‚Äî complex integration)</option>
+        <option value="0.85">12 months (very conservative ‚Äî organizational resistance)</option>
+      </select>
+    </div>
+  </div>
+
+  <!-- SECTION 3: LIVE RESULTS -->
+  <div class="section">
+    <div class="section-number">3</div>
+    <h2>Your RoAI Estimate</h2>
+    <div class="desc">These numbers update live as you adjust your assumptions above.</div>
+
+    <div class="results-grid">
+      <div class="result-card">
+        <div class="label">Recovered Revenue (Stockouts)</div>
+        <div class="value positive" id="revRecovered">$1.6M</div>
+        <div class="unit">annual</div>
+      </div>
+      <div class="result-card">
+        <div class="label">Waste Savings</div>
+        <div class="value positive" id="wasteSaved">$2.8M</div>
+        <div class="unit">annual</div>
+      </div>
+      <div class="result-card">
+        <div class="label">Labor Redeployment Value</div>
+        <div class="value positive" id="laborSaved">$200K</div>
+        <div class="unit">annual (@ $100K/FTE)</div>
+      </div>
+      <div class="result-card">
+        <div class="label">Total AI System Cost</div>
+        <div class="value negative" id="costDisplay">$1.2M</div>
+        <div class="unit">year 1</div>
+      </div>
+    </div>
+
+    <div class="results-grid" style="margin-top:14px;">
+      <div class="result-card">
+        <div class="label">Gross Annual Benefit</div>
+        <div class="value neutral" id="grossBenefit">$4.6M</div>
+        <div class="unit">before ramp-up adjustment</div>
+      </div>
+      <div class="result-card">
+        <div class="label">Year 1 Net Benefit (adj.)</div>
+        <div class="value amber" id="netBenefit">$1.6M</div>
+        <div class="unit">after ramp-up &amp; cost</div>
+      </div>
+    </div>
+
+    <div class="roai-banner">
+      <div class="roai-label">Year 1 Return on AI</div>
+      <div class="roai-value" id="roaiPercent">130%</div>
+      <div class="roai-verdict" id="roaiVerdict">Passes the hurdle rate</div>
+    </div>
+  </div>
+
+  <!-- SECTION 4: DISCUSSION -->
+  <div class="section">
+    <div class="section-number">4</div>
+    <h2>Group Discussion</h2>
+    <div class="desc">Spend 3-4 minutes discussing these with your table. No need to write anything down ‚Äî just talk it through.</div>
+
+    <div class="discussion-prompt">
+      <div class="q-num">Question 1</div>
+      <p>Look at your RoAI number. What single assumption, if wrong, would change the outcome the most? Is it the stockout reduction, waste savings, cost, or ramp-up time?</p>
+    </div>
+    <div class="discussion-prompt">
+      <div class="q-num">Question 2</div>
+      <p>This calculator captures quantifiable benefits. What <em>unquantified</em> benefits or costs might matter just as much? Think about employee morale, customer experience, vendor relationships, or competitive dynamics.</p>
+    </div>
+    <div class="discussion-prompt">
+      <div class="q-num">Question 3</div>
+      <p>FreshMart's CEO wants a 1-year payback. Based on your assumptions, would you greenlight this project? What would you need to see in a pilot to feel confident scaling it?</p>
+    </div>
+    <div class="discussion-prompt">
+      <div class="q-num">Question 4</div>
+      <p>How does this exercise change (or reinforce) your view of the McDonald's/IBM story from the earlier slide? What measurement discipline was missing there that this framework provides?</p>
+    </div>
+  </div>
+
+  <div class="footer">
+    <p>RoAI Exercise ‚Äî Center for AI in Business, Georgia Tech ‚Äî For classroom use</p>
+  </div>
+</div>
+
+<script>
+const sliders = {
+  stockoutReduction: document.getElementById('stockoutReduction'),
+  wasteReduction: document.getElementById('wasteReduction'),
+  fteRedeployed: document.getElementById('fteRedeployed'),
+  totalCost: document.getElementById('totalCost'),
+  rampUp: document.getElementById('rampUp')
+};
+
+const vals = {
+  stockoutReductionVal: document.getElementById('stockoutReductionVal'),
+  wasteReductionVal: document.getElementById('wasteReductionVal'),
+  fteRedeployedVal: document.getElementById('fteRedeployedVal'),
+  totalCostVal: document.getElementById('totalCostVal')
+};
+
+const outputs = {
+  revRecovered: document.getElementById('revRecovered'),
+  wasteSaved: document.getElementById('wasteSaved'),
+  laborSaved: document.getElementById('laborSaved'),
+  costDisplay: document.getElementById('costDisplay'),
+  grossBenefit: document.getElementById('grossBenefit'),
+  netBenefit: document.getElementById('netBenefit'),
+  roaiPercent: document.getElementById('roaiPercent'),
+  roaiVerdict: document.getElementById('roaiVerdict')
+};
+
+function fmt(n) {
+  if (Math.abs(n) >= 1000000) return '$' + (n / 1000000).toFixed(1) + 'M';
+  if (Math.abs(n) >= 1000) return '$' + (n / 1000).toFixed(0) + 'K';
+  return '$' + n.toFixed(0);
+}
+
+function calculate() {
+  const stockoutPct = parseInt(sliders.stockoutReduction.value) / 100;
+  const wastePct = parseInt(sliders.wasteReduction.value) / 100;
+  const ftes = parseInt(sliders.fteRedeployed.value);
+  const cost = parseInt(sliders.totalCost.value);
+  const rampFactor = parseFloat(sliders.rampUp.value);
+
+  // Update display values
+  vals.stockoutReductionVal.textContent = (stockoutPct * 100).toFixed(0) + '%';
+  vals.wasteReductionVal.textContent = (wastePct * 100).toFixed(0) + '%';
+  vals.fteRedeployedVal.textContent = ftes;
+  vals.totalCostVal.textContent = fmt(cost);
+
+  // Calculations
+  // Stockout rate is 8.2%, each 1% reduction = $1.6M recovered revenue
+  const stockoutBenefit = stockoutPct * 8.2 * 1600000;
+  // Waste is $14M, reduction by wastePct
+  const wasteBenefit = wastePct * 14000000;
+  // FTE redeployment at $100K each
+  const laborBenefit = ftes * 100000;
+
+  const grossAnnual = stockoutBenefit + wasteBenefit + laborBenefit;
+  const year1Adjusted = grossAnnual * (1 - rampFactor) + grossAnnual * rampFactor * 0.5;
+  // Simplified: during ramp period, benefits accrue at ~50% on average
+  // Actually let me simplify: rampFactor is the fraction of the year spent ramping
+  // During ramp, average benefit = 50% of full. After ramp, full benefit.
+  // year1Benefit = grossAnnual * (rampFactor * 0.5 + (1 - rampFactor) * 1.0)
+  const year1Benefit = grossAnnual * (rampFactor * 0.5 + (1 - rampFactor));
+  const netYear1 = year1Benefit - cost;
+  const roai = cost > 0 ? (netYear1 / cost) * 100 : 0;
+
+  outputs.revRecovered.textContent = fmt(stockoutBenefit);
+  outputs.wasteSaved.textContent = fmt(wasteBenefit);
+  outputs.laborSaved.textContent = fmt(laborBenefit);
+  outputs.costDisplay.textContent = fmt(cost);
+  outputs.grossBenefit.textContent = fmt(grossAnnual);
+  outputs.netBenefit.textContent = fmt(netYear1);
+  outputs.netBenefit.className = 'value ' + (netYear1 >= 0 ? 'positive' : 'negative');
+  outputs.roaiPercent.textContent = roai.toFixed(0) + '%';
+
+  if (roai >= 100) {
+    outputs.roaiVerdict.textContent = 'Strong return ‚Äî exceeds typical 10% hurdle rate';
+  } else if (roai >= 30) {
+    outputs.roaiVerdict.textContent = 'Moderate return ‚Äî above hurdle but watch assumptions';
+  } else if (roai >= 0) {
+    outputs.roaiVerdict.textContent = 'Marginal ‚Äî barely positive, high sensitivity to assumptions';
+  } else {
+    outputs.roaiVerdict.textContent = 'Negative Year 1 return ‚Äî consider a smaller pilot first';
+  }
+}
+
+// Attach listeners
+Object.values(sliders).forEach(el => {
+  el.addEventListener('input', calculate);
+});
+
+// Initial calculation
+calculate();
+</script>
+</body>
+</html>
