@@ -87,11 +87,11 @@
   <div class="section">
     <div class="section-number">2</div>
     <h2>Set Your Assumptions</h2>
-    <div class="desc">Adjust these sliders based on what you think is realistic. There are no right answers ‚Äî the goal is to reason through the trade-offs.</div>
+    <div class="desc">Adjust these sliders based on what you think is realistic. There are no right answers -- the goal is to reason through the trade-offs.</div>
 
     <div class="input-group">
       <label>How much can AI reduce the stockout rate?</label>
-      <div class="help">Currently 8.2%. Industry best-in-class is ~3%. Each 1% reduction ‚âà $1.6M in recovered revenue.</div>
+      <div class="help">Currently 8.2%. Industry best-in-class is ~3%. Each 1% reduction ~ $1.6M in recovered revenue.</div>
       <div class="slider-row">
         <input type="range" id="stockoutReduction" min="0" max="60" value="30" step="5">
         <span class="slider-val" id="stockoutReductionVal">30%</span>
@@ -100,7 +100,7 @@
 
     <div class="input-group">
       <label>How much can AI reduce food waste from over-ordering?</label>
-      <div class="help">Currently $14M/year. Better demand signals ‚Üí tighter ordering ‚Üí less spoilage.</div>
+      <div class="help">Currently $14M/year. Better demand signals -> tighter ordering -> less spoilage.</div>
       <div class="slider-row">
         <input type="range" id="wasteReduction" min="0" max="50" value="20" step="5">
         <span class="slider-val" id="wasteReductionVal">20%</span>
@@ -109,7 +109,7 @@
 
     <div class="input-group">
       <label>How many of the 6 forecasting FTEs can be redeployed?</label>
-      <div class="help">Not eliminated ‚Äî redeployed to higher-value work like vendor negotiation or merchandising.</div>
+      <div class="help">Not eliminated -- redeployed to higher-value work like vendor negotiation or merchandising.</div>
       <div class="slider-row">
         <input type="range" id="fteRedeployed" min="0" max="5" value="2" step="1">
         <span class="slider-val" id="fteRedeployedVal">2</span>
@@ -129,10 +129,10 @@
       <label>How long until benefits fully materialize?</label>
       <div class="help">AI systems rarely hit full accuracy on day one. How long is the ramp-up?</div>
       <select id="rampUp">
-        <option value="0.4">3 months (aggressive ‚Äî you're very confident)</option>
-        <option value="0.6" selected>6 months (moderate ‚Äî phased rollout)</option>
-        <option value="0.75">9 months (conservative ‚Äî complex integration)</option>
-        <option value="0.85">12 months (very conservative ‚Äî organizational resistance)</option>
+        <option value="0.4">3 months (aggressive -- you're very confident)</option>
+        <option value="0.6" selected>6 months (moderate -- phased rollout)</option>
+        <option value="0.75">9 months (conservative -- complex integration)</option>
+        <option value="0.85">12 months (very conservative -- organizational resistance)</option>
       </select>
     </div>
   </div>
@@ -175,7 +175,7 @@
       <div class="result-card">
         <div class="label">Year 1 Net Benefit (adj.)</div>
         <div class="value amber" id="netBenefit">$1.6M</div>
-        <div class="unit">after ramp-up &amp; cost</div>
+        <div class="unit">after ramp-up & cost</div>
       </div>
     </div>
 
@@ -190,7 +190,7 @@
   <div class="section">
     <div class="section-number">4</div>
     <h2>Group Discussion</h2>
-    <div class="desc">Spend 3-4 minutes discussing these with your table. No need to write anything down ‚Äî just talk it through.</div>
+    <div class="desc">Spend 3-4 minutes discussing these with your table. No need to write anything down -- just talk it through.</div>
 
     <div class="discussion-prompt">
       <div class="q-num">Question 1</div>
@@ -289,13 +289,13 @@ function calculate() {
   outputs.roaiPercent.textContent = roai.toFixed(0) + '%';
 
   if (roai >= 100) {
-    outputs.roaiVerdict.textContent = 'Strong return ‚Äî exceeds typical 10% hurdle rate';
+    outputs.roaiVerdict.textContent = 'Strong return -- exceeds typical 10% hurdle rate';
   } else if (roai >= 30) {
-    outputs.roaiVerdict.textContent = 'Moderate return ‚Äî above hurdle but watch assumptions';
+    outputs.roaiVerdict.textContent = 'Moderate return -- above hurdle but watch assumptions';
   } else if (roai >= 0) {
-    outputs.roaiVerdict.textContent = 'Marginal ‚Äî barely positive, high sensitivity to assumptions';
+    outputs.roaiVerdict.textContent = 'Marginal -- barely positive, high sensitivity to assumptions';
   } else {
-    outputs.roaiVerdict.textContent = 'Negative Year 1 return ‚Äî consider a smaller pilot first';
+    outputs.roaiVerdict.textContent = 'Negative Year 1 return -- consider a smaller pilot first';
   }
 }
 
